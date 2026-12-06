@@ -527,6 +527,7 @@ namespace UcYurdu.EditorTools
         public static void PrepareAll()
         {
             Dir("Assets/Scenes");
+            Dir(Res); Dir(Res + "Mats"); Dir(Res + "UI"); Dir(Res + "Nature"); Dir(Res + "Chars"); Dir(Gen);
             AssetDatabase.Refresh();
             SetupURP();
             SetupVolume();
