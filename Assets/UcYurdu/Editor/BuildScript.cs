@@ -129,9 +129,9 @@ namespace UcYurdu.EditorTools
                     float n1 = Mathf.PerlinNoise(wx * 0.05f + 13.1f, wz * 0.05f + 7.7f);
                     float n2 = Mathf.PerlinNoise(wx * 0.35f + 3.3f, wz * 0.35f + 1.1f);
                     float n3 = Mathf.PerlinNoise(wx * 0.12f + 21f, wz * 0.12f + 5f);
-                    Color lush = Color.Lerp(new Color(0.25f, 0.42f, 0.13f), new Color(0.40f, 0.58f, 0.19f), n1);
-                    lush = Color.Lerp(lush, new Color(0.47f, 0.6f, 0.22f), Smooth(0.55f, 0.8f, n3) * 0.6f);
-                    Color c = lush * (0.62f + 0.42f * detail);
+                    Color lush = Color.Lerp(new Color(0.25f, 0.33f, 0.14f), new Color(0.37f, 0.45f, 0.2f), n1);
+                    lush = Color.Lerp(lush, new Color(0.45f, 0.5f, 0.24f), Smooth(0.55f, 0.8f, n3) * 0.6f);
+                    Color c = lush * (0.4f + 0.68f * detail);
                     // dry golden steppe patches
                     float dry = Smooth(0.64f, 0.82f, Mathf.PerlinNoise(wx * 0.03f + 41f, wz * 0.03f + 9f));
                     c = Color.Lerp(c, new Color(0.62f, 0.58f, 0.3f) * (0.7f + 0.35f * detail), dry * 0.5f);
@@ -143,8 +143,8 @@ namespace UcYurdu.EditorTools
                     Color dc = dirt.GetPixelBilinear(wx / 3.0f, wz / 3.0f);
                     Color mc = mud.GetPixelBilinear(wx / 6f, wz / 6f);
                     float dl = (dc.r * 0.3f + dc.g * 0.59f + dc.b * 0.11f) / 0.5f;
-                    Color dirtC = Color.Lerp(new Color(0.66f, 0.5f, 0.32f), new Color(0.74f, 0.6f, 0.41f), n2) * (0.72f + 0.4f * dl);
-                    dirtC = Color.Lerp(dirtC, mc * 1.1f, 0.18f);
+                    Color dirtC = Color.Lerp(new Color(0.56f, 0.45f, 0.32f), new Color(0.66f, 0.55f, 0.4f), n2) * (0.5f + 0.62f * dl);
+                    dirtC = Color.Lerp(dirtC, mc * 1.05f, 0.3f);
                     float edge = Smooth(1.5f, 1.95f, d) * (1f - Smooth(1.95f, 3.0f, d));
                     c *= 1f - edge * 0.2f;
                     float dirtMask = Mathf.Max(road, plaza);
@@ -277,7 +277,8 @@ namespace UcYurdu.EditorTools
             MakeMat("Bark", T("bark_diff.jpg"), null, new Color(0.7f, 0.6f, 0.5f), 0.1f);
             MakeMat("Needles", T("sparse_grass_diff.jpg"), T("sparse_grass_nor.jpg"), new Color(0.75f, 1.25f, 0.62f), 0.12f);
             MakeMat("NeedlesDark", T("sparse_grass_diff.jpg"), T("sparse_grass_nor.jpg"), new Color(0.55f, 0.95f, 0.5f), 0.12f);
-            MakeMat("Gold", null, null, new Color(1f, 0.74f, 0.25f), 0.82f, 1f);
+            var gold = MakeMat("Gold", null, null, new Color(1f, 0.78f, 0.3f), 0.75f, 0.55f);
+            gold.EnableKeyword("_EMISSION"); gold.SetColor("_EmissionColor", new Color(0.45f, 0.28f, 0.04f)); gold.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             MakeMat("Iron", null, null, new Color(0.55f, 0.56f, 0.6f), 0.7f, 0.9f);
             MakeMat("Hair", null, null, new Color(0.08f, 0.06f, 0.05f), 0.3f);
             var glow = MakeMat("Glow", null, null, new Color(1f, 0.55f, 0.2f), 0.5f);
