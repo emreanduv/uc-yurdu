@@ -528,8 +528,8 @@ namespace UcYurdu.EditorTools
             eyeMat = MakeMat("Eye", null, null, new Color(0.06f, 0.05f, 0.04f), 0.8f);
             BuildCharacter("bey", "Male_Ranger", new Color(0.78f, 0.22f, 0.2f), "Hair_Long", new Color(0.12f, 0.08f, 0.06f), true, new[] { "Acc_" }, ctrl);
             BuildCharacter("akinci", "Male_Ranger", new Color(0.25f, 0.55f, 0.75f), "Hair_Buzzed", new Color(0.15f, 0.1f, 0.07f), true, new[] { "Acc_", "Pauldron" }, ctrl);
-            BuildCharacter("eskiya", "Male_Peasant", new Color(0.42f, 0.36f, 0.32f), "Hair_Buzzed", new Color(0.1f, 0.08f, 0.07f), true, null, ctrl);
-            BuildCharacter("eskiya_agir", "Male_Ranger", new Color(0.3f, 0.29f, 0.3f), "Hair_SimpleParted", new Color(0.08f, 0.07f, 0.06f), true, null, ctrl);
+            BuildCharacter("eskiya", "Male_Peasant", new Color(0.72f, 0.52f, 0.3f), "Hair_Buzzed", new Color(0.1f, 0.08f, 0.07f), true, null, ctrl);
+            BuildCharacter("eskiya_agir", "Male_Ranger", new Color(0.55f, 0.58f, 0.66f), "Hair_SimpleParted", new Color(0.08f, 0.07f, 0.06f), true, null, ctrl);
         }
 
         // ---------------- scene + build ----------------

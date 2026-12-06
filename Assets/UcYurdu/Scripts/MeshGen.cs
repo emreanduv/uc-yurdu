@@ -92,46 +92,54 @@ namespace UcYurdu
             return m;
         }
 
-        // A conifer crown: stacked, ragged skirts of needles. Vertex colour darkens the inside/underside for depth.
+        // A conifer crown: many stacked, ragged skirts of needles drooping outward from the trunk.
         public static Mesh Conifer(float height, float radius, int seed)
         {
             var rng = new System.Random(seed);
-            var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var cols = new List<Color>(); var tris = new List<int>();
-            int tiers = 5; int seg = 14;
+            float R() => (float)rng.NextDouble();
+            var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
+            int tiers = 8, seg = 20;
             for (int t = 0; t < tiers; t++)
             {
-                float f = t / (float)tiers;
-                float baseY = height * (0.18f + f * 0.62f);
-                float topY = baseY + height * 0.34f;
-                float r = radius * (1f - f * 0.78f);
-                int start = verts.Count;
-                // apex
-                verts.Add(new Vector3(0, topY, 0)); uvs.Add(new Vector2(0.5f, 1f)); cols.Add(new Color(1, 1, 1));
+                float f = t / (float)(tiers - 1);
+                float baseY = height * (0.2f + f * 0.66f);
+                float r = radius * Mathf.Lerp(1f, 0.16f, f) * (0.9f + 0.2f * R());
+                float topY = baseY + height * Mathf.Lerp(0.2f, 0.16f, f);
+                int apex = verts.Count;
+                verts.Add(new Vector3(0, topY, 0)); uvs.Add(new Vector2(0.5f, 1f));
+                int mid = verts.Count;
                 for (int s = 0; s <= seg; s++)
                 {
-                    float a = s / (float)seg * Mathf.PI * 2f + t * 0.4f;
-                    float rr = r * (s % 2 == 0 ? 1f : 0.72f) * (0.88f + 0.24f * (float)rng.NextDouble());
-                    float droop = (s % 2 == 0 ? -0.18f : 0.05f) * r;
-                    verts.Add(new Vector3(Mathf.Cos(a) * rr, baseY + droop, Mathf.Sin(a) * rr));
-                    uvs.Add(new Vector2(s / (float)seg * 3f, 0f));
-                    cols.Add(new Color(0.55f + 0.1f * f, 0.55f + 0.1f * f, 0.55f + 0.1f * f));
+                    float a = (s % seg) / (float)seg * Mathf.PI * 2f + t * 0.37f;
+                    float rr = r * 0.55f * (0.9f + 0.2f * R());
+                    verts.Add(new Vector3(Mathf.Cos(a) * rr, baseY + (topY - baseY) * 0.35f, Mathf.Sin(a) * rr)); uvs.Add(new Vector2(s / (float)seg * 4f, 0.5f));
                 }
-                for (int s = 0; s < seg; s++) { tris.Add(start); tris.Add(start + 2 + s); tris.Add(start + 1 + s); }
-                // underside skirt (dark)
+                int tip = verts.Count;
+                for (int s = 0; s <= seg; s++)
+                {
+                    float a = (s % seg) / (float)seg * Mathf.PI * 2f + t * 0.37f;
+                    bool point = s % 2 == 0;
+                    float rr = r * (point ? 1f + 0.25f * R() : 0.78f + 0.1f * R());
+                    float droop = point ? -0.22f * r - 0.1f * R() : -0.05f * r;
+                    verts.Add(new Vector3(Mathf.Cos(a) * rr, baseY + droop, Mathf.Sin(a) * rr)); uvs.Add(new Vector2(s / (float)seg * 4f, 0f));
+                }
+                for (int s = 0; s < seg; s++)
+                {
+                    tris.Add(apex); tris.Add(mid + s + 1); tris.Add(mid + s);
+                    tris.Add(mid + s); tris.Add(mid + s + 1); tris.Add(tip + s + 1);
+                    tris.Add(mid + s); tris.Add(tip + s + 1); tris.Add(tip + s);
+                }
+                // dark underside
                 int us = verts.Count;
-                verts.Add(new Vector3(0, baseY + r * 0.25f, 0)); uvs.Add(new Vector2(0.5f, 0.5f)); cols.Add(new Color(0.18f, 0.18f, 0.18f));
-                for (int s = 0; s <= seg; s++)
-                {
-                    var v = verts[start + 1 + s]; verts.Add(v); uvs.Add(uvs[start + 1 + s]); cols.Add(new Color(0.3f, 0.3f, 0.3f));
-                }
+                verts.Add(new Vector3(0, baseY + r * 0.15f, 0)); uvs.Add(new Vector2(0.5f, 0.5f));
+                for (int s = 0; s <= seg; s++) { verts.Add(verts[tip + s]); uvs.Add(uvs[tip + s]); }
                 for (int s = 0; s < seg; s++) { tris.Add(us); tris.Add(us + 1 + s); tris.Add(us + 2 + s); }
             }
             var m = new Mesh();
-            m.SetVertices(verts); m.SetUVs(0, uvs); m.SetColors(cols); m.SetTriangles(tris, 0);
+            m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0);
             m.RecalculateNormals();
-            // soften normals outward so the crown shades like a rounded mass
             var nr = m.normals;
-            for (int i = 0; i < nr.Length; i++) { var o = verts[i]; o.y = (o.y - height * 0.55f) * 0.6f; nr[i] = Vector3.Slerp(nr[i], o.normalized, 0.55f); }
+            for (int i = 0; i < nr.Length; i++) { var o = verts[i]; o.y = (o.y - height * 0.5f) * 0.5f; nr[i] = Vector3.Slerp(nr[i], o.normalized, 0.5f); }
             m.normals = nr;
             m.RecalculateTangents(); m.RecalculateBounds();
             return m;

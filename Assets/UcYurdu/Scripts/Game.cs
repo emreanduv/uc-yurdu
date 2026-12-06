@@ -10,7 +10,7 @@ namespace UcYurdu
     public class Placed
     {
         public string type; public GameObject go; public Vector3 pos; public Buildings.Info info;
-        public float hp, max, cd, inc, spawnT, born; public Pad pad; public Unit archer;
+        public float hp, max, cd, inc, spawnT, born; public Pad pad; public Unit archer; public Renderer[] rends; public bool hidden;
     }
 
     public class Pad
@@ -228,7 +228,7 @@ namespace UcYurdu
             }
             hero = SpawnUnit("bey", new Vector3(0, 0, -4.6f), 1.15f, true, false);
             hero.maxHp = hero.hp = 22; hero.kind = "hero"; hero.yaw = 180f;
-            hero.AddBar(2.35f);
+            hero.AddBar(2.35f); Art.Glow(hero.transform, new Color(1f, 0.8f, 0.35f, 0.55f), 2.2f);
         }
 
         bool Free2(Vector3 p) { foreach (var b in buildings) if ((b.pos - p).magnitude < b.info.radius + 0.6f) return false; return true; }
@@ -265,7 +265,7 @@ namespace UcYurdu
             Art.Part(p.fill, Art.Cached("padf", () => { var m = MeshGen.Quad(3.9f, 3.9f); var v = m.vertices; for (int i = 0; i < v.Length; i++) v[i].z += 1.95f; m.vertices = v; m.RecalculateBounds(); return m; }), Art.M("PadFill"), Vector3.zero, default, false);
             p.fill.localScale = new Vector3(1, 1, 0.001f);
             p.cost = Art.WorldText(p.go.transform, def.cost.ToString(), new Vector3(0, 0.03f, 0.35f), Quaternion.Euler(90, 0, 0), 1.9f, Color.white, font);
-            var coin = Art.Coin(p.go.transform); coin.transform.localPosition = new Vector3(0, 0.25f, -0.75f); coin.AddComponent<Spin>().axis = Vector3.up;
+            Art.FlatCoin(p.go.transform, new Vector3(0, 0.03f, -0.85f), 0.42f);
             p.label = Art.WorldText(p.go.transform, Name(def.type), new Vector3(0, 0.03f, -2.65f), Quaternion.Euler(90, 0, 0), 0.85f, new Color(1f, 0.97f, 0.88f), font);
             p.go.SetActive(vis);
             if (vis) p.go.transform.localScale = Vector3.one;
@@ -334,6 +334,7 @@ namespace UcYurdu
             else { e.maxHp = 11f + n * 1.1f; e.speed = 1.8f; e.dmg = 2; e.coins = 4; e.radius = 0.6f; }
             e.hp = e.maxHp;
             e.AddBar(kind == "heavy" ? 2.7f : 2.3f);
+            Art.Glow(e.transform, new Color(1f, 0.22f, 0.12f, 0.6f), kind == "heavy" ? 2.2f : 1.7f);
             enemies.Add(e);
         }
 
@@ -395,7 +396,28 @@ namespace UcYurdu
                 if (c.deadT > 4f) { Destroy(c.gameObject); corpses.RemoveAt(i); }
             }
             UpdateCamera(dt);
+            UpdateOccluders();
             UpdateHud();
+        }
+
+        // Buildings standing between the camera and the bey turn into shadow-only, so he is never hidden.
+        void UpdateOccluders()
+        {
+            if (hero == null) return;
+            var h = hero.transform.position;
+            foreach (var b in buildings)
+            {
+                if (b.rends == null) b.rends = b.go.GetComponentsInChildren<Renderer>(true);
+                float dz = h.z - b.pos.z;
+                bool hide = mode != "menu" && dz > -0.5f && dz < b.info.radius + 6.5f && Mathf.Abs(h.x - b.pos.x) < b.info.radius + 1.6f;
+                if (hide == b.hidden) continue;
+                b.hidden = hide;
+                foreach (var r in b.rends)
+                {
+                    if (r == null || r is ParticleSystemRenderer || r is TrailRenderer) continue;
+                    r.shadowCastingMode = hide ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+                }
+            }
         }
 
         void ReadInput()
@@ -457,7 +479,7 @@ namespace UcYurdu
                 {
                     Destroy(h.gameObject);
                     hero = SpawnUnit("bey", new Vector3(0, 0, -4.6f), 1.05f, true, false);
-                    hero.maxHp = hero.hp = 22; hero.kind = "hero"; hero.yaw = 180f; hero.AddBar(2.35f);
+                    hero.maxHp = hero.hp = 22; hero.kind = "hero"; hero.yaw = 180f; hero.AddBar(2.35f); Art.Glow(hero.transform, new Color(1f, 0.8f, 0.35f, 0.55f), 2.2f);
                     Fx.Dust(hero.transform.position, 10, 1f);
                 }
                 return;
@@ -601,6 +623,7 @@ namespace UcYurdu
                         b.spawnT = 9f;
                         var a = SpawnUnit("akinci", b.pos + new Vector3(0, 0, -3.4f), 0.95f, false, true);
                         a.kind = "ally"; a.maxHp = a.hp = 9; a.homeB = b; a.speed = 4.6f; a.AddBar(2.2f); allies.Add(a);
+                        Art.Glow(a.transform, new Color(0.25f, 0.6f, 1f, 0.55f), 1.7f);
                         Fx.Dust(a.transform.position, 6, 0.6f);
                     }
                 }
@@ -749,7 +772,7 @@ namespace UcYurdu
             float aspect = Mathf.Max(0.3f, cam.aspect);
             float halfW = 7.6f;
             float dist = Mathf.Clamp(halfW / (Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * aspect), 15f, 34f);
-            Vector3 target; float pitch = 52f, yaw = 0f;
+            Vector3 target; float pitch = 57f, yaw = 0f;
             if (mode == "menu") { target = new Vector3(0, 0, 1f); yaw = time * 5f; pitch = 46f; dist *= 1.05f; }
             else
             {

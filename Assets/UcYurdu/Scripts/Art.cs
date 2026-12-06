@@ -131,6 +131,23 @@ namespace UcYurdu
             return g;
         }
 
+        // Soft coloured glow on the ground under a unit, so friend and foe read at a glance.
+        public static GameObject Glow(Transform p, Color c, float size)
+        {
+            var g = Part(p, Cached("glowq", () => MeshGen.Quad(1f, 1f)), Tint("FxAdd", c), new Vector3(0, 0.04f, 0), default, false);
+            g.transform.localScale = new Vector3(size, 1, size);
+            return g;
+        }
+
+        public static GameObject FlatCoin(Transform p, Vector3 pos, float r)
+        {
+            var g = new GameObject("flatcoin"); g.transform.SetParent(p, false); g.transform.localPosition = pos;
+            Cyl(g.transform, Vector3.zero, r, r, 0.06f, M("Gold"), 22, 1f);
+            Cyl(g.transform, new Vector3(0, 0.06f, 0), r * 0.62f, r * 0.62f, 0.02f, Tint("Gold", new Color(0.85f, 0.55f, 0.15f)), 22, 1f);
+            var halo = Glow(g.transform, new Color(1f, 0.75f, 0.3f, 0.6f), r * 4f); halo.transform.localPosition = new Vector3(0, -0.02f, 0);
+            return g;
+        }
+
         public static GameObject Arrow(Transform p)
         {
             var g = new GameObject("arrow"); g.transform.SetParent(p, false);
