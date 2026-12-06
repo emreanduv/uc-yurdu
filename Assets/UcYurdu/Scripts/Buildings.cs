@@ -56,14 +56,6 @@ namespace UcYurdu
             // roof
             Art.Cone(t, new Vector3(0, h, 0), r + 0.45f * s, 2.7f * s, Art.M("ClothRed"), 32, 1.2f, 0.35f * s);
             Art.Cyl(t, new Vector3(0, h - 0.04f, 0), r + 0.47f * s, r + 0.47f * s, 0.12f * s, Art.M("Gold"), 32);
-            // roof ribs
-            for (int i = 0; i < 12; i++)
-            {
-                float a = i / 12f * 360f;
-                var rib = Art.Box(t, Vector3.zero, new Vector3(0.07f, 0.05f, 3.3f) * s, Art.M("Cloth"));
-                rib.transform.localRotation = Quaternion.Euler(0, a, 0) * Quaternion.Euler(-37f, 0, 0);
-                rib.transform.localPosition = Quaternion.Euler(0, a, 0) * new Vector3(0, h + 1.25f * s, 1.5f * s);
-            }
             // door facing the camera (south)
             Art.Box(t, new Vector3(0, 0.95f * s, -r + 0.05f), new Vector3(1.3f, 1.9f, 0.3f) * s, Art.Tint("Flat", new Color(0.09f, 0.05f, 0.03f)));
             Art.Box(t, new Vector3(-0.62f * s, 0.95f * s, -r - 0.08f), new Vector3(0.3f, 1.95f, 0.06f) * s, Art.M("ClothRed"));

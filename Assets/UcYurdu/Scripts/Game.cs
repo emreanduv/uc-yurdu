@@ -83,8 +83,8 @@ namespace UcYurdu
             RenderSettings.sun = sun;
             var sky = Resources.Load<Material>("Mats/Sky"); if (sky != null) RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.78f);
-            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.53f, 0.47f);
+            RenderSettings.ambientSkyColor = new Color(0.72f, 0.78f, 0.88f);
+            RenderSettings.ambientEquatorColor = new Color(0.62f, 0.62f, 0.55f);
             RenderSettings.ambientGroundColor = new Color(0.3f, 0.27f, 0.22f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 55f; RenderSettings.fogEndDistance = 150f;
             RenderSettings.fogColor = new Color(0.78f, 0.8f, 0.82f);
@@ -226,7 +226,7 @@ namespace UcYurdu
             {
                 for (int i = 0; i < 16; i++) { float a = Random.value * Mathf.PI * 2f, r = Random.Range(4.5f, 11f); var p = new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); if (Free2(p)) DropCoin(p, false); }
             }
-            hero = SpawnUnit("bey", new Vector3(0, 0, -4.6f), 1.05f, true, false);
+            hero = SpawnUnit("bey", new Vector3(0, 0, -4.6f), 1.15f, true, false);
             hero.maxHp = hero.hp = 22; hero.kind = "hero"; hero.yaw = 180f;
             hero.AddBar(2.35f);
         }
@@ -264,9 +264,9 @@ namespace UcYurdu
             p.fill = new GameObject("fill").transform; p.fill.SetParent(p.go.transform, false); p.fill.localPosition = new Vector3(0, 0.01f, -1.95f);
             Art.Part(p.fill, Art.Cached("padf", () => { var m = MeshGen.Quad(3.9f, 3.9f); var v = m.vertices; for (int i = 0; i < v.Length; i++) v[i].z += 1.95f; m.vertices = v; m.RecalculateBounds(); return m; }), Art.M("PadFill"), Vector3.zero, default, false);
             p.fill.localScale = new Vector3(1, 1, 0.001f);
-            p.cost = Art.WorldText(p.go.transform, def.cost.ToString(), new Vector3(0, 0.03f, 0.35f), Quaternion.Euler(90, 0, 0), 1.5f, Color.white, font);
+            p.cost = Art.WorldText(p.go.transform, def.cost.ToString(), new Vector3(0, 0.03f, 0.35f), Quaternion.Euler(90, 0, 0), 1.9f, Color.white, font);
             var coin = Art.Coin(p.go.transform); coin.transform.localPosition = new Vector3(0, 0.25f, -0.75f); coin.AddComponent<Spin>().axis = Vector3.up;
-            p.label = Art.WorldText(p.go.transform, Name(def.type), new Vector3(0, 0.03f, -2.65f), Quaternion.Euler(90, 0, 0), 0.62f, new Color(1f, 0.97f, 0.88f), font);
+            p.label = Art.WorldText(p.go.transform, Name(def.type), new Vector3(0, 0.03f, -2.65f), Quaternion.Euler(90, 0, 0), 0.85f, new Color(1f, 0.97f, 0.88f), font);
             p.go.SetActive(vis);
             if (vis) p.go.transform.localScale = Vector3.one;
             return p;
@@ -747,8 +747,8 @@ namespace UcYurdu
         void UpdateCamera(float dt)
         {
             float aspect = Mathf.Max(0.3f, cam.aspect);
-            float halfW = 10.5f;
-            float dist = Mathf.Clamp(halfW / (Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * aspect), 22f, 44f);
+            float halfW = 7.6f;
+            float dist = Mathf.Clamp(halfW / (Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * aspect), 15f, 34f);
             Vector3 target; float pitch = 52f, yaw = 0f;
             if (mode == "menu") { target = new Vector3(0, 0, 1f); yaw = time * 5f; pitch = 46f; dist *= 1.05f; }
             else

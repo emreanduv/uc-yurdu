@@ -123,11 +123,11 @@ namespace UcYurdu
         public static GameObject Coin(Transform p)
         {
             var g = new GameObject("coin"); g.transform.SetParent(p, false);
-            var disc = Cyl(g.transform, new Vector3(0, -0.025f, 0), 0.24f, 0.24f, 0.05f, M("Gold"), 18, 1f, Vector3.zero);
+            var disc = Cyl(g.transform, new Vector3(0, -0.03f, 0), 0.34f, 0.34f, 0.07f, M("Gold"), 20, 1f, Vector3.zero);
             disc.transform.localRotation = Quaternion.Euler(90, 0, 0);
             disc.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var halo = Part(g.transform, Cached("haloq", () => Billboard.QuadMesh()), Tint("FxAdd", new Color(1f, 0.75f, 0.3f, 0.55f)), Vector3.zero, default, false);
-            halo.transform.localScale = Vector3.one * 1.1f; halo.AddComponent<Billboard>();
+            halo.transform.localScale = Vector3.one * 1.7f; halo.AddComponent<Billboard>();
             return g;
         }
 

@@ -44,6 +44,7 @@ jobs:
           OUT=$(dirname $(find build/WebGL -name index.html | head -1))
           echo "build dir: $OUT"; ls -la "$OUT" "$OUT/Build"
           sudo chown -R $USER build
+          cp WebTemplate/index.html "$OUT/index.html"
           cd "$OUT"
           touch .nojekyll
           git init -q -b webgl

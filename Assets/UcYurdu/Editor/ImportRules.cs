@@ -61,9 +61,9 @@ namespace UcYurdu.EditorTools
             var ti = (TextureImporter)assetImporter;
             string p = assetPath.ToLowerInvariant();
             if (p.Contains("_nor") || p.Contains("_normal")) ti.textureType = TextureImporterType.NormalMap;
-            ti.maxTextureSize = p.Contains("/generated/ground") ? 2048 : 1024;
+            ti.maxTextureSize = p.Contains("/generated/ground") ? 2048 : (p.Contains("/ui/") ? 256 : 512);
             if (p.Contains("_diffa")) ti.alphaIsTransparency = true;
-            if (p.Contains("/ui/ui_")) { ti.textureType = TextureImporterType.Sprite; ti.mipmapEnabled = false; ti.alphaIsTransparency = true; if (p.Contains("ui_round")) ti.spriteBorder = new Vector4(24, 24, 24, 24); }
+            if (p.Contains("/ui/ui_")) { ti.textureType = TextureImporterType.Sprite; ti.spriteImportMode = SpriteImportMode.Single; ti.mipmapEnabled = false; ti.alphaIsTransparency = true; if (p.Contains("ui_round")) ti.spriteBorder = new Vector4(24, 24, 24, 24); }
             if (p.Contains("/generated/fx_") || p.Contains("/generated/pad")) { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; }
         }
     }

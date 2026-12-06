@@ -97,7 +97,7 @@ namespace UcYurdu.EditorTools
             Dir(Gen);
             var grass = LoadFile(Tex + "aerial_grass_rock_diff.jpg");
             var grass2 = LoadFile(Tex + "sparse_grass_diff.jpg");
-            var dirt = LoadFile(Tex + "stony_dirt_path_diff.jpg");
+            var dirt = LoadFile(Tex + "grass_path_2_diff.jpg");
             var mud = LoadFile(Tex + "dirt_aerial_02_diff.jpg");
             const int M = 256; const int N = 2048; float H = Layout.BakeHalf;
             var df = new float[M * M];
@@ -121,24 +121,32 @@ namespace UcYurdu.EditorTools
                 for (int x = 0; x < N; x++)
                 {
                     float wx = -H + (x + 0.5f) / N * 2 * H, wz = -H + (y + 0.5f) / N * 2 * H;
-                    Color g = grass.GetPixelBilinear(wx / 11f, wz / 11f);
-                    Color g2 = grass2.GetPixelBilinear(wx / 4.2f, wz / 4.2f);
+                    Color g = grass.GetPixelBilinear(wx / 9f, wz / 9f);
+                    Color g2 = grass2.GetPixelBilinear(wx / 3.2f, wz / 3.2f);
+                    float lum = (g.r * 0.3f + g.g * 0.59f + g.b * 0.11f) / 0.36f;
+                    float lum2 = (g2.r * 0.3f + g2.g * 0.59f + g2.b * 0.11f) / 0.24f;
+                    float detail = Mathf.Clamp(lum * 0.55f + lum2 * 0.45f, 0.45f, 1.6f);
                     float n1 = Mathf.PerlinNoise(wx * 0.05f + 13.1f, wz * 0.05f + 7.7f);
                     float n2 = Mathf.PerlinNoise(wx * 0.35f + 3.3f, wz * 0.35f + 1.1f);
-                    Color c = Color.Lerp(g * 1.05f, g2, Smooth(0.35f, 0.75f, n1) * 0.75f);
+                    float n3 = Mathf.PerlinNoise(wx * 0.12f + 21f, wz * 0.12f + 5f);
+                    Color lush = Color.Lerp(new Color(0.25f, 0.42f, 0.13f), new Color(0.40f, 0.58f, 0.19f), n1);
+                    lush = Color.Lerp(lush, new Color(0.47f, 0.6f, 0.22f), Smooth(0.55f, 0.8f, n3) * 0.6f);
+                    Color c = lush * (0.62f + 0.42f * detail);
                     // dry golden steppe patches
-                    float dry = Smooth(0.62f, 0.8f, Mathf.PerlinNoise(wx * 0.03f + 41f, wz * 0.03f + 9f));
-                    c = Color.Lerp(c, new Color(c.r * 1.25f + 0.06f, c.g * 1.12f + 0.03f, c.b * 0.8f), dry * 0.55f);
+                    float dry = Smooth(0.64f, 0.82f, Mathf.PerlinNoise(wx * 0.03f + 41f, wz * 0.03f + 9f));
+                    c = Color.Lerp(c, new Color(0.62f, 0.58f, 0.3f) * (0.7f + 0.35f * detail), dry * 0.5f);
                     // roads
-                    float d = Df(wx, wz) + (n2 - 0.5f) * 0.9f;
-                    float road = 1f - Smooth(1.25f, 2.15f, d);
-                    float r = Mathf.Sqrt(wx * wx + wz * wz) + (n2 - 0.5f) * 1.4f + (n1 - 0.5f) * 2f;
-                    float plaza = 1f - Smooth(Layout.PlazaR - 1.2f, Layout.PlazaR + 0.6f, r);
-                    Color dc = dirt.GetPixelBilinear(wx / 3.4f, wz / 3.4f);
+                    float d = Df(wx, wz) + (n2 - 0.5f) * 0.8f;
+                    float road = 1f - Smooth(1.15f, 1.95f, d);
+                    float r = Mathf.Sqrt(wx * wx + wz * wz) + (n2 - 0.5f) * 1.2f + (n1 - 0.5f) * 1.6f;
+                    float plaza = 1f - Smooth(Layout.PlazaR - 1.6f, Layout.PlazaR - 0.2f, r);
+                    Color dc = dirt.GetPixelBilinear(wx / 3.0f, wz / 3.0f);
                     Color mc = mud.GetPixelBilinear(wx / 6f, wz / 6f);
-                    Color dirtC = Color.Lerp(dc, mc, 0.35f) * new Color(1.08f, 1.0f, 0.9f);
-                    float edge = Smooth(1.6f, 2.15f, d) * (1f - Smooth(2.15f, 3.2f, d));
-                    c *= 1f - edge * 0.22f;
+                    float dl = (dc.r * 0.3f + dc.g * 0.59f + dc.b * 0.11f) / 0.5f;
+                    Color dirtC = Color.Lerp(new Color(0.66f, 0.5f, 0.32f), new Color(0.74f, 0.6f, 0.41f), n2) * (0.72f + 0.4f * dl);
+                    dirtC = Color.Lerp(dirtC, mc * 1.1f, 0.18f);
+                    float edge = Smooth(1.5f, 1.95f, d) * (1f - Smooth(1.95f, 3.0f, d));
+                    c *= 1f - edge * 0.2f;
                     float dirtMask = Mathf.Max(road, plaza);
                     c = Color.Lerp(c, dirtC, dirtMask);
                     // wheel ruts
@@ -267,8 +275,8 @@ namespace UcYurdu.EditorTools
             MakeMat("TuffCap", T("rock_boulder_dry_diff.jpg"), T("rock_boulder_dry_nor.jpg"), new Color(0.55f, 0.42f, 0.32f), 0.1f);
             MakeMat("Rock", T("rock_boulder_dry_diff.jpg"), T("rock_boulder_dry_nor.jpg"), new Color(0.85f, 0.82f, 0.78f), 0.12f);
             MakeMat("Bark", T("bark_diff.jpg"), null, new Color(0.7f, 0.6f, 0.5f), 0.1f);
-            MakeMat("Needles", T("sparse_grass_diff.jpg"), T("sparse_grass_nor.jpg"), new Color(0.32f, 0.5f, 0.3f), 0.1f);
-            MakeMat("NeedlesDark", T("sparse_grass_diff.jpg"), T("sparse_grass_nor.jpg"), new Color(0.2f, 0.36f, 0.22f), 0.1f);
+            MakeMat("Needles", T("sparse_grass_diff.jpg"), T("sparse_grass_nor.jpg"), new Color(0.75f, 1.25f, 0.62f), 0.12f);
+            MakeMat("NeedlesDark", T("sparse_grass_diff.jpg"), T("sparse_grass_nor.jpg"), new Color(0.55f, 0.95f, 0.5f), 0.12f);
             MakeMat("Gold", null, null, new Color(1f, 0.74f, 0.25f), 0.82f, 1f);
             MakeMat("Iron", null, null, new Color(0.55f, 0.56f, 0.6f), 0.7f, 0.9f);
             MakeMat("Hair", null, null, new Color(0.08f, 0.06f, 0.05f), 0.3f);
