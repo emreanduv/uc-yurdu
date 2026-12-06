@@ -408,8 +408,10 @@ namespace UcYurdu
             foreach (var b in buildings)
             {
                 if (b.rends == null) b.rends = b.go.GetComponentsInChildren<Renderer>(true);
+                // only real occluders: tall enough, and the bey is right behind them (north, as the camera looks north)
+                float tall = b.type == "tower" ? 9f : b.type == "burc" ? 11f : b.type == "mill" ? 7f : b.type == "kerv" ? 6f : b.type == "smith" ? 4.5f : 0f;
                 float dz = h.z - b.pos.z;
-                bool hide = mode != "menu" && dz > -0.5f && dz < b.info.radius + 6.5f && Mathf.Abs(h.x - b.pos.x) < b.info.radius + 1.6f;
+                bool hide = mode != "menu" && b.type != "otag" && tall > 0f && dz > b.info.radius * 0.3f && dz < b.info.radius + tall * 0.6f && Mathf.Abs(h.x - b.pos.x) < b.info.radius + 0.8f;
                 if (hide == b.hidden) continue;
                 b.hidden = hide;
                 foreach (var r in b.rends)
