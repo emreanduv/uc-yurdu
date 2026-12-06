@@ -1,0 +1,34 @@
+name: Save build log
+
+on:
+  workflow_run:
+    workflows: ["Build Uc Yurdu (WebGL)"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the finished run's log and push it to the ci-log branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RESULT: ${{ github.event.workflow_run.conclusion }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          mkdir out && cd out
+          gh run view "$RUN_ID" -R "$GITHUB_REPOSITORY" --log > full.log 2>&1 || true
+          echo "run=$RUN_ID result=$RESULT sha=$SHA" > summary.txt
+          grep -nE "error CS|warning CS0|Exception|UY |BUILD RESULT|Error:|error:|Failed|Aborting|Scripts have compiler errors" full.log | cut -c1-600 | head -800 >> summary.txt || true
+          tail -n 2500 full.log | cut -c1-600 > tail.log
+          rm full.log
+          git init -q -b ci-log
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "log for run $RUN_ID ($RESULT)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-log
