@@ -396,7 +396,6 @@ namespace UcYurdu
                 if (c.deadT > 4f) { Destroy(c.gameObject); corpses.RemoveAt(i); }
             }
             UpdateCamera(dt);
-            UpdateOccluders();
             UpdateHud();
         }
 
