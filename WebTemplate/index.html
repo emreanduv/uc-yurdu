@@ -32,5 +32,9 @@ html,body{margin:0;height:100%;background:#0d0f08;overflow:hidden;touch-action:n
   .catch(e => { load.textContent = String(e); });
 }
 </script>
+<script>
+// ekran uyanık kalsın
+(function(){let l=null;async function k(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')l=await navigator.wakeLock.request('screen')}catch(e){}}k();document.addEventListener('visibilitychange',k);addEventListener('pointerdown',k,{once:true});})();
+</script>
 </body>
 </html>
